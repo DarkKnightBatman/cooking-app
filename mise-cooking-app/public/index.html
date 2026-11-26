@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mise — Kitchen Journal &amp; Recipe Studio</title>
+  <meta name="description" content="Mise is a warm, interactive kitchen notebook with live recipe scaling, pantry matching, guided Cook Mode, weekly meal planning, and market lists." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <circle cx="18" cy="18" r="16.5" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M12 24 C12 16, 17 11, 24 11 C24 18, 19 24, 12 24 Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M12 24 C15.5 20.5, 19.5 16.5, 24 11" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-title">Mise</h1>
+          <p class="brand-subtitle">Kitchen Journal &amp; Recipe Studio</p>
+        </div>
+      </div>
+
+      <nav class="primary-nav" aria-label="Main sections">
+        <button type="button" class="nav-tab is-active" data-view="discover" aria-current="page">
+          Recipes
+        </button>
+        <button type="button" class="nav-tab" data-view="planner">
+          Meal Plan
+          <span class="nav-count" id="planner-count-badge" aria-label="Planned meals count">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="grocery">
+          Market List
+          <span class="nav-count" id="grocery-count-badge" aria-label="Unchecked market items">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="unit-toggle" role="group" aria-label="Measurement system">
+          <button type="button" class="unit-btn is-active" data-unit="us" aria-pressed="true">US</button>
+          <button type="button" class="unit-btn" data-unit="metric" aria-pressed="false">Metric</button>
+        </div>
+
+        <button type="button" class="btn btn-quiet" id="open-pantry-btn">
+          Pantry <span class="inline-count" id="pantry-count-badge">0</span>
+        </button>
+
+        <button type="button" class="btn btn-primary" id="open-create-recipe-btn">
+          Write a Recipe
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-shell">
+    <!-- DISCOVER VIEW -->
+    <section id="view-discover" class="view-section is-active" aria-labelledby="discover-heading">
+      <div class="editorial-intro">
+        <div class="intro-copy">
+          <p class="eyebrow">From the kitchen table</p>
+          <h2 id="discover-heading">Cook at your own pace, with what&rsquo;s already in your pantry.</h2>
+          <p class="intro-lead">Every dish scales naturally to your table, converts temperatures and weights on the fly, and guides you step by step without clutter.</p>
+        </div>
+        <div class="pantry-note" id="hero-stats"></div>
+      </div>
+
+      <div id="featured-spotlight" class="featured-spotlight"></div>
+
+      <div class="toolbar" role="region" aria-label="Recipe filters">
+        <div class="search-field">
+          <label for="recipe-search" class="sr-only">Search recipes or ingredients</label>
+          <input
+            type="search"
+            id="recipe-search"
+            placeholder="Search by ingredient, craving, or dish (salmon, miso, basil)..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="sort-field">
+          <label for="recipe-sort" class="sort-label">Order by</label>
+          <select id="recipe-sort">
+            <option value="pantry">Most in pantry</option>
+            <option value="time">Fastest to table</option>
+            <option value="saved">Saved bookmarks</option>
+            <option value="title">A &ndash; Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="category-chips" role="group" aria-label="Filter by category" id="category-chips">
+        <button type="button" class="chip is-active" data-category="All" aria-pressed="true">Everything</button>
+        <button type="button" class="chip" data-category="Quick" aria-pressed="false">30 Minutes or Less</button>
+        <button type="button" class="chip" data-category="Weeknight" aria-pressed="false">Weeknight Dinners</button>
+        <button type="button" class="chip" data-category="Vegetarian" aria-pressed="false">Vegetarian</button>
+        <button type="button" class="chip" data-category="Comfort" aria-pressed="false">Slow &amp; Cozy</button>
+        <button type="button" class="chip" data-category="Baking" aria-pressed="false">From the Oven</button>
+        <button type="button" class="chip" data-category="Saved" aria-pressed="false">Saved</button>
+      </div>
+
+      <div class="recipe-grid" id="recipe-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- MEAL PLANNER VIEW -->
+    <section id="view-planner" class="view-section" hidden aria-labelledby="planner-heading">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">This Week&rsquo;s Table</p>
+          <h2 id="planner-heading">Weekly Meal Plan</h2>
+          <p class="section-desc">Sketch out lunches and dinners for the week, then gather what you&rsquo;re missing into your market list.</p>
+        </div>
+        <div class="section-actions">
+          <button type="button" class="btn btn-quiet" id="clear-plan-btn">Clear Week</button>
+          <button type="button" class="btn btn-primary" id="sync-plan-grocery-btn">Gather Market List</button>
+        </div>
+      </div>
+
+      <div class="planner-grid" id="planner-grid"></div>
+    </section>
+
+    <!-- GROCERY LIST VIEW -->
+    <section id="view-grocery" class="view-section" hidden aria-labelledby="grocery-heading">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Market Notebook</p>
+          <h2 id="grocery-heading">Shopping List</h2>
+          <p class="section-desc">Sorted by aisle with matching ingredients combined so you only walk the store once.</p>
+        </div>
+        <div class="section-actions">
+          <button type="button" class="btn btn-quiet" id="copy-grocery-btn">Copy Text</button>
+          <button type="button" class="btn btn-quiet" id="clear-checked-grocery-btn">Clear Checked</button>
+          <button type="button" class="btn btn-danger-outline" id="clear-all-grocery-btn">Start Fresh</button>
+        </div>
+      </div>
+
+      <form id="custom-grocery-form" class="inline-add-form">
+        <div class="form-group grow">
+          <label for="custom-grocery-name" class="sr-only">Add item to shopping list</label>
+          <input type="text" id="custom-grocery-name" placeholder="Jot down an extra item (e.g., crusty sourdough, flaky salt)..." required />
+        </div>
+        <div class="form-group">
+          <label for="custom-grocery-aisle" class="sr-only">Supermarket aisle</label>
+          <select id="custom-grocery-aisle">
+            <option value="Produce">Produce</option>
+            <option value="Protein">Protein</option>
+            <option value="Dairy & Eggs">Dairy &amp; Eggs</option>
+            <option value="Bakery & Grains">Bakery &amp; Grains</option>
+            <option value="Pantry & Spices">Pantry &amp; Spices</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Add to List</button>
+      </form>
+
+      <div id="grocery-list-container" class="grocery-aisles"></div>
+    </section>
+  </main>
+
+  <!-- RECIPE DETAIL MODAL -->
+  <div id="recipe-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-recipe-title">
+    <div class="modal-panel recipe-detail-panel">
+      <div class="modal-topbar">
+        <div class="modal-topbar-meta" id="modal-recipe-meta"></div>
+        <div class="modal-topbar-actions">
+          <button type="button" class="btn btn-ghost" id="modal-favorite-btn" aria-label="Bookmark recipe">Bookmark</button>
+          <button type="button" class="btn btn-ghost" id="modal-print-btn" aria-label="Print recipe card">Print Card</button>
+          <button type="button" class="icon-close-btn" id="close-recipe-modal-btn" aria-label="Close recipe details">&times;</button>
+        </div>
+      </div>
+
+      <div class="recipe-detail-body" id="recipe-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- PANTRY DRAWER -->
+  <div id="pantry-drawer" class="drawer-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="pantry-drawer-title">
+    <aside class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <p class="eyebrow">On the shelf</p>
+          <h2 id="pantry-drawer-title">Kitchen Pantry</h2>
+          <p class="drawer-sub">Keep track of what you have in the fridge and cupboard to see what you can cook right now.</p>
+        </div>
+        <button type="button" class="icon-close-btn" id="close-pantry-btn" aria-label="Close pantry drawer">&times;</button>
+      </div>
+
+      <form id="pantry-add-form" class="inline-add-form">
+        <label for="pantry-input" class="sr-only">Add ingredient to pantry</label>
+        <input type="text" id="pantry-input" placeholder="Add an ingredient (e.g., salmon, miso, thyme)..." required />
+        <button type="submit" class="btn btn-primary">Add</button>
+      </form>
+
+      <div class="pantry-quick-bar">
+        <span>In your kitchen right now</span>
+        <button type="button" class="link-btn" id="reset-staples-btn">Restore Everyday Staples</button>
+      </div>
+
+      <ul id="pantry-list" class="pantry-tags"></ul>
+    </aside>
+  </div>
+
+  <!-- CREATE RECIPE MODAL -->
+  <div id="create-recipe-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="create-recipe-title">
+    <div class="modal-panel create-recipe-panel">
+      <div class="modal-topbar">
+        <h2 id="create-recipe-title">Write a New Recipe</h2>
+        <button type="button" class="icon-close-btn" id="close-create-recipe-btn" aria-label="Close new recipe form">&times;</button>
+      </div>
+
+      <form id="create-recipe-form" class="create-form">
+        <div class="form-row">
+          <div class="form-group grow">
+            <label for="new-recipe-title">Dish Name</label>
+            <input type="text" id="new-recipe-title" required placeholder="e.g., Scallion Ginger Noodles" />
+          </div>
+          <div class="form-group">
+            <label for="new-recipe-category">Collection</label>
+            <select id="new-recipe-category">
+              <option value="Weeknight">Weeknight Dinners</option>
+              <option value="Quick">30 Minutes or Less</option>
+              <option value="Vegetarian">Vegetarian</option>
+              <option value="Comfort">Slow &amp; Cozy</option>
+              <option value="Baking">From the Oven</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="new-recipe-subtitle">Headnote</label>
+          <input type="text" id="new-recipe-subtitle" required placeholder="One sentence describing the flavor, texture, or story of this dish." />
+        </div>
+
+        <div class="form-row three">
+          <div class="form-group">
+            <label for="new-recipe-prep">Prep (min)</label>
+            <input type="number" id="new-recipe-prep" min="0" value="10" required />
+          </div>
+          <div class="form-group">
+            <label for="new-recipe-cook">Cook (min)</label>
+            <input type="number" id="new-recipe-cook" min="1" value="15" required />
+          </div>
+          <div class="form-group">
+            <label for="new-recipe-servings">Serves</label>
+            <input type="number" id="new-recipe-servings" min="1" value="2" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="new-recipe-ingredients">Ingredients (one per line: <code>amount unit | ingredient</code>, e.g. <code>2 tbsp | Soy sauce</code>)</label>
+          <textarea id="new-recipe-ingredients" rows="5" required placeholder="8 oz | Wheat noodles&#10;2 tbsp | Soy sauce&#10;3 cloves | Garlic, minced"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="new-recipe-steps">Method (one step per line; add <code>[5 min]</code> at the end for a built-in timer)</label>
+          <textarea id="new-recipe-steps" rows="5" required placeholder="Boil noodles until tender and drain well. [6 min]&#10;Pour sizzling ginger-scallion oil over noodles and toss with soy sauce."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-quiet" id="cancel-create-recipe-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save to Kitchen Journal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- GUIDED COOK MODE OVERLAY -->
+  <div id="cook-mode-overlay" class="cook-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="cook-mode-dish-title">
+    <div class="cook-header">
+      <div class="cook-title-wrap">
+        <span class="cook-badge">At the Stove</span>
+        <h2 id="cook-mode-dish-title"></h2>
+      </div>
+      <div class="cook-header-controls">
+        <button type="button" class="btn btn-dark-ghost" id="wake-lock-btn" aria-pressed="false">
+          Keep Screen Awake
+        </button>
+        <button type="button" class="btn btn-dark-ghost" id="cook-ingredients-toggle" aria-expanded="false">
+          Ingredients
+        </button>
+        <button type="button" class="btn btn-light" id="exit-cook-mode-btn">Leave Cook Mode</button>
+      </div>
+    </div>
+
+    <div class="cook-progress-track" aria-hidden="true">
+      <div class="cook-progress-fill" id="cook-progress-fill"></div>
+    </div>
+
+    <div class="cook-body">
+      <aside id="cook-ingredients-drawer" class="cook-ingredients-drawer" hidden aria-label="Scaled ingredients">
+        <h3>Mise en Place</h3>
+        <ul id="cook-ingredients-list"></ul>
+      </aside>
+
+      <div class="cook-stage" id="cook-stage"></div>
+    </div>
+
+    <div class="cook-footer">
+      <div class="cook-step-pills" id="cook-step-pills" role="tablist" aria-label="Recipe steps"></div>
+      <div class="cook-nav-buttons">
+        <button type="button" class="btn btn-dark-ghost btn-lg" id="cook-prev-btn">&larr; Back</button>
+        <button type="button" class="btn btn-primary btn-lg" id="cook-next-btn">Next Step &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING MULTI-TIMER DOCK -->
+  <section id="timer-dock" class="timer-dock" hidden aria-label="Active kitchen timers" aria-live="polite"></section>
+
+  <!-- TOAST LIVE REGION -->
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

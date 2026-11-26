@@ -1,0 +1,12 @@
+{
+  "name": "mise-cooking-app",
+  "version": "1.0.0",
+  "description": "Mise — Interactive Cooking Studio with recipe scaling, US/Metric conversion, pantry matching, guided Cook Mode, multi-timers, weekly meal planner, and smart grocery list.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": ["cooking", "recipes", "meal-planner", "timers", "pwa"],
+  "license": "MIT"
+}
